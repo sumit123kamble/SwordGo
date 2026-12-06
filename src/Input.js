@@ -37,6 +37,7 @@ for (const [action, codes] of Object.entries(BINDINGS)) {
 export class Input {
   #keys = new Set();     // codes currently held (keyboard + mouse)
   #pressed = new Set();  // actions pressed since the last simulation step
+  #touchActions = new Map();
 
   /** Mouse position in LOGICAL canvas coordinates (0..VIEW_W, 0..VIEW_H). */
   mouse = { x: -1, y: -1 };
@@ -49,13 +50,59 @@ export class Input {
     window.addEventListener('blur', this.#onBlur);
     window.addEventListener('mousemove', this.#onMouseMove);
     window.addEventListener('mouseup', this.#onMouseUp);   // window: catches releases outside the canvas
+    window.addEventListener('pointerup', this.#onCanvasPointerUp);
+    window.addEventListener('pointercancel', this.#onCanvasPointerUp);
     canvas.addEventListener('mousedown', this.#onMouseDown);
+    canvas.addEventListener('pointerdown', this.#onCanvasPointerDown);
+    canvas.addEventListener('pointermove', this.#onCanvasPointerMove);
     canvas.addEventListener('contextmenu', (e) => e.preventDefault()); // no menu on right-click
+
+    this.touchButtons = [...document.querySelectorAll('.touch-controls [data-action]')];
+    if (this.touchButtons.length && (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches)) {
+      document.documentElement.classList.add('has-touch-controls');
+      this.touchButtons.forEach((button) => {
+        const { action } = button.dataset;
+        button.addEventListener('pointerdown', (event) => {
+          event.preventDefault();
+          button.setPointerCapture(event.pointerId);
+          this.setTouchAction(action, event.pointerId, true);
+          button.classList.add('is-pressed');
+        });
+        const release = (event) => {
+          this.setTouchAction(action, event.pointerId, false);
+          button.classList.remove('is-pressed');
+        };
+        button.addEventListener('pointerup', release);
+        button.addEventListener('pointercancel', release);
+        button.addEventListener('lostpointercapture', release);
+      });
+    }
   }
 
   /** True while any input bound to the action is held. */
   isDown(action) {
-    return (BINDINGS[action] ?? []).some((code) => this.#keys.has(code));
+    return (BINDINGS[action] ?? []).some((code) => this.#keys.has(code))
+      || (this.#touchActions.get(action)?.size ?? 0) > 0;
+  }
+
+  setTouchAction(action, pointerId, pressed) {
+    if (!BINDINGS[action]) return;
+
+    let pointers = this.#touchActions.get(action);
+    if (pressed) {
+      if (!pointers) {
+        pointers = new Set();
+        this.#touchActions.set(action, pointers);
+      }
+      if (pointers.has(pointerId)) return;
+      const isAlreadyDown = this.isDown(action);
+      pointers.add(pointerId);
+      if (!isAlreadyDown) this.#pressed.add(action);
+      return;
+    }
+
+    pointers?.delete(pointerId);
+    if (pointers?.size === 0) this.#touchActions.delete(action);
   }
 
   /** True only on the first step after the action was pressed. */
@@ -104,14 +151,35 @@ export class Input {
   #onMouseUp = (e) => this.#release(`Mouse${e.button}`);
 
   #onMouseMove = (e) => {
+    this.#updateMousePosition(e);
+  };
+
+  #updateMousePosition(e) {
     const rect = this.canvas.getBoundingClientRect();
     // The canvas is scaled by CSS, so convert to logical coordinates.
     this.mouse.x = (e.clientX - rect.left) * (this.canvas.width / rect.width);
     this.mouse.y = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+  }
+
+  #onCanvasPointerDown = (e) => {
+    if (e.pointerType !== 'touch') return;
+    e.preventDefault();
+    this.#updateMousePosition(e);
+    this.#press('Mouse0');
+  };
+
+  #onCanvasPointerMove = (e) => {
+    if (e.pointerType === 'touch') this.#updateMousePosition(e);
+  };
+
+  #onCanvasPointerUp = (e) => {
+    if (e.pointerType === 'touch') this.#release('Mouse0');
   };
 
   #onBlur = () => {
     this.#keys.clear();
     this.#pressed.clear();
+    this.#touchActions.clear();
+    this.touchButtons.forEach((button) => button.classList.remove('is-pressed'));
   };
 }

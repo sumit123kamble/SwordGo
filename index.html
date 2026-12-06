@@ -2,28 +2,128 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Swordigo-like</title>
   <style>
     html, body {
       margin: 0;
       height: 100%;
+      height: 100dvh;
       background: #111;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      overscroll-behavior: none;
+    }
+    .game-shell {
+      position: relative;
+      flex: none;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      width: min(100vw, calc(100dvh * 16 / 9));
+      height: min(100dvh, calc(100vw * 9 / 16));
     }
     canvas {
-      width: min(100vw, calc(100vh * 16 / 9));
-      aspect-ratio: 16 / 9;
+      display: block;
+      width: 100%;
+      height: 100%;
       background: #000;
       image-rendering: pixelated;
+      touch-action: none;
+    }
+    .touch-controls {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .has-touch-controls .touch-controls {
+      display: block;
+    }
+    .touch-pad {
+      position: absolute;
+      bottom: max(8px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(3, clamp(40px, 7vw, 56px));
+      gap: 5px;
+      pointer-events: none;
+    }
+    .touch-movement {
+      left: max(8px, env(safe-area-inset-left));
+      grid-template-areas:
+        ". down ."
+        "left . right";
+    }
+    .touch-actions {
+      right: max(8px, env(safe-area-inset-right));
+      grid-template-areas:
+        "skill jump ultimate"
+        "potion attack interact"
+        ". pause .";
+    }
+    .touch-pad button {
+      width: clamp(40px, 7vw, 56px);
+      height: clamp(40px, 7vw, 56px);
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.68);
+      color: #fff;
+      font: bold 12px monospace;
+      touch-action: none;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .touch-pad button:active,
+    .touch-pad button.is-pressed {
+      background: rgba(250, 204, 21, 0.8);
+      color: #111827;
+    }
+    .orientation-hint {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(17, 24, 39, 0.94);
+      color: #fff;
+      font: bold 22px monospace;
+      line-height: 1.6;
+      text-align: center;
+    }
+    @media (orientation: portrait) {
+      .has-touch-controls .orientation-hint {
+        display: flex;
+      }
     }
   </style>
 </head>
 <body>
-  <canvas id="game" width="960" height="540"></canvas>
+  <main class="game-shell">
+    <canvas id="game" width="960" height="540" aria-label="SwordGo game"></canvas>
+    <div class="touch-controls" aria-label="Touch controls">
+      <div class="touch-pad touch-movement">
+        <button type="button" data-action="down" style="grid-area: down" aria-label="Drop down">▼</button>
+        <button type="button" data-action="left" style="grid-area: left" aria-label="Move left">◀</button>
+        <button type="button" data-action="right" style="grid-area: right" aria-label="Move right">▶</button>
+      </div>
+      <div class="touch-pad touch-actions">
+        <button type="button" data-action="skill" style="grid-area: skill" aria-label="Skill">SKILL</button>
+        <button type="button" data-action="jump" style="grid-area: jump" aria-label="Jump">JUMP</button>
+        <button type="button" data-action="ultimate" style="grid-area: ultimate" aria-label="Ultimate">ULT</button>
+        <button type="button" data-action="potion" style="grid-area: potion" aria-label="Use potion">POT</button>
+        <button type="button" data-action="attack" style="grid-area: attack" aria-label="Attack">HIT</button>
+        <button type="button" data-action="interact" style="grid-area: interact" aria-label="Interact">USE</button>
+        <button type="button" data-action="pause" style="grid-area: pause" aria-label="Pause or resume">Ⅱ</button>
+      </div>
+    </div>
+  </main>
+  <div class="orientation-hint" aria-live="polite">Rotate your phone to landscape to play</div>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

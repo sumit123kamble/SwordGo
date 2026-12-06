@@ -17,6 +17,7 @@ const MODES = [
 export class DisplaySettings {
   constructor(canvas, viewW, viewH) {
     this.canvas = canvas;
+    this.shell = canvas.parentElement;
     this.viewW = viewW;
     this.ratio = viewW / viewH;
     this.index = 0;
@@ -72,8 +73,8 @@ export class DisplaySettings {
     const m = this.mode;
     const w = m.scale ? Math.min(this.viewW * m.scale, fitW) : fitW;
 
-    this.canvas.style.width = `${Math.floor(w)}px`;
-    this.canvas.style.height = `${Math.floor(w / this.ratio)}px`;
+    this.shell.style.width = `${Math.floor(w)}px`;
+    this.shell.style.height = `${Math.floor(w / this.ratio)}px`;
   }
 
   #save() {
