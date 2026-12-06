@@ -194,8 +194,9 @@ export class Game {
           { id: 'quests', label: 'Quests' },
           { id: 'audio', label: 'Audio: On' },
           { id: 'screen', label: 'Screen: Fit window' },
+          { id: 'controls', label: 'Controls: Keyboard' },
         ],
-        188
+        176
       ),
       paused: new Menu(
         [
@@ -203,9 +204,10 @@ export class Game {
           { id: 'quests', label: 'Quests' },
           { id: 'audio', label: 'Audio: On' },
           { id: 'screen', label: 'Screen: Fit window' },
+          { id: 'controls', label: 'Controls: Keyboard' },
           { id: 'title', label: 'Save & Quit to Title' },
         ],
-        170
+        158
       ),
       gameover: new Menu(
         [
@@ -248,6 +250,10 @@ export class Game {
 
   #setState(next) {
     this.state = next;
+    const root = document.documentElement;
+    root.classList.toggle('game-active', next === 'playing' || next === 'paused');
+    root.classList.toggle('game-paused', next === 'paused');
+    if (next !== 'playing') root.classList.remove('near-shop');
 
     if (next === 'title') {
       // Continue is only available (and labelled with its stage) when a save exists.
@@ -470,9 +476,11 @@ export class Game {
     // Keep dynamic labels in sync before the menu draws or reacts.
     const audioLabel = `Audio: ${this.audio.muted ? 'Off' : 'On'}`;
     const screenLabel = `Screen: ${this.display.label}`;
+    const controlsLabel = `Controls: ${this.input.touchControlsEnabled ? 'Touch' : 'Keyboard'}`;
     for (const m of [this.menus.title, this.menus.paused]) {
       m.setLabel('audio', audioLabel);
       m.setLabel('screen', screenLabel);
+      m.setLabel('controls', controlsLabel);
     }
 
     const before = menu.selected;
@@ -525,6 +533,9 @@ export class Game {
         break;
       case 'screen':
         this.display.next();
+        break;
+      case 'controls':
+        this.input.toggleTouchControls();
         break;
       case 'title':
         if (this.state === 'paused') this.#autosave(); // "Save & Quit"
@@ -647,6 +658,7 @@ export class Game {
     for (const keeper of this.shopkeepers) {
       if (keeper.isNear(player)) this.nearShop = keeper;
     }
+    document.documentElement.classList.toggle('near-shop', Boolean(this.nearShop));
     if (this.nearShop && this.input.wasPressed('interact')) {
       this.audio.play('menuSelect');
       this.#setState('shop');
@@ -1148,7 +1160,11 @@ export class Game {
     this.world.render(ctx, camera);
     for (const object of this.worldObjects) object.render(ctx);
     for (const keeper of this.shopkeepers) {
-      keeper.render(ctx, keeper === this.nearShop && this.state === 'playing');
+      keeper.render(
+        ctx,
+        keeper === this.nearShop && this.state === 'playing',
+        this.input.touchControlsEnabled ? 'USE: Shop' : 'F: Shop'
+      );
     }
     if (this.goal) {
       this.goal.render(ctx);
@@ -1240,18 +1256,19 @@ export class Game {
 
     // Level + XP bar (top-left)
     ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    ctx.fillRect(12, 34, 180, 10);
+    const hudLeft = this.input.touchControlsEnabled ? 140 : 12;
+    ctx.fillRect(hudLeft, 34, 180, 10);
     ctx.fillStyle = '#60a5fa';
-    ctx.fillRect(12, 34, 180 * Math.min(1, player.xp / player.xpToNext), 10);
+    ctx.fillRect(hudLeft, 34, 180 * Math.min(1, player.xp / player.xpToNext), 10);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
     ctx.font = 'bold 14px monospace';
-    ctx.fillText(`LV ${player.level}   XP ${player.xp}/${player.xpToNext}`, 200, 44);
+    ctx.fillText(`LV ${player.level}   XP ${player.xp}/${player.xpToNext}`, hudLeft + 188, 44);
 
     // Stage name
     ctx.font = '13px monospace';
     ctx.fillText(
       `Stage ${this.levelIndex + 1}/${LEVELS.length}: ${LEVELS[this.levelIndex].name}`,
-      12, 62
+      hudLeft, 62
     );
 
     const healthW = 220;

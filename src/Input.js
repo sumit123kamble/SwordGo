@@ -27,6 +27,7 @@ const BINDINGS = {
   menuUp:   ['ArrowUp', 'KeyW'],
   menuDown: ['ArrowDown', 'KeyS'],
 };
+const CONTROLS_KEY = 'swordgo.controls';
 
 // Reverse lookup: code -> [actions]
 const CODE_TO_ACTIONS = {};
@@ -38,6 +39,7 @@ export class Input {
   #keys = new Set();     // codes currently held (keyboard + mouse)
   #pressed = new Set();  // actions pressed since the last simulation step
   #touchActions = new Map();
+  #joystickPointerId = null;
 
   /** Mouse position in LOGICAL canvas coordinates (0..VIEW_W, 0..VIEW_H). */
   mouse = { x: -1, y: -1 };
@@ -57,25 +59,57 @@ export class Input {
     canvas.addEventListener('pointermove', this.#onCanvasPointerMove);
     canvas.addEventListener('contextmenu', (e) => e.preventDefault()); // no menu on right-click
 
+    const savedMode = this.#loadControlsMode();
+    const hasTouchInput = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
+    this.touchControlsEnabled = savedMode === 'touch' || (savedMode !== 'keyboard' && hasTouchInput);
     this.touchButtons = [...document.querySelectorAll('.touch-controls [data-action]')];
-    if (this.touchButtons.length && (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches)) {
-      document.documentElement.classList.add('has-touch-controls');
-      this.touchButtons.forEach((button) => {
-        const { action } = button.dataset;
-        button.addEventListener('pointerdown', (event) => {
-          event.preventDefault();
-          button.setPointerCapture(event.pointerId);
-          this.setTouchAction(action, event.pointerId, true);
-          button.classList.add('is-pressed');
-        });
-        const release = (event) => {
-          this.setTouchAction(action, event.pointerId, false);
-          button.classList.remove('is-pressed');
-        };
-        button.addEventListener('pointerup', release);
-        button.addEventListener('pointercancel', release);
-        button.addEventListener('lostpointercapture', release);
+    this.joystick = document.querySelector('.touch-joystick');
+    this.joystickKnob = this.joystick?.querySelector('.touch-joystick-knob');
+    this.#applyTouchControls();
+
+    this.touchButtons.forEach((button) => {
+      const { action } = button.dataset;
+      button.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        this.setTouchAction(action, event.pointerId, true);
+        button.classList.add('is-pressed');
       });
+      const release = (event) => {
+        this.setTouchAction(action, event.pointerId, false);
+        button.classList.remove('is-pressed');
+      };
+      button.addEventListener('pointerup', release);
+      button.addEventListener('pointercancel', release);
+      button.addEventListener('lostpointercapture', release);
+    });
+
+    this.joystick?.addEventListener('pointerdown', this.#onJoystickPointerDown);
+    this.joystick?.addEventListener('pointermove', this.#onJoystickPointerMove);
+    this.joystick?.addEventListener('pointerup', this.#onJoystickPointerUp);
+    this.joystick?.addEventListener('pointercancel', this.#onJoystickPointerUp);
+    this.joystick?.addEventListener('lostpointercapture', this.#onJoystickPointerUp);
+  }
+
+  toggleTouchControls() {
+    this.touchControlsEnabled = !this.touchControlsEnabled;
+    this.#applyTouchControls();
+  }
+
+  #loadControlsMode() {
+    try {
+      return localStorage.getItem(CONTROLS_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  #applyTouchControls() {
+    document.documentElement.classList.toggle('has-touch-controls', this.touchControlsEnabled);
+    try {
+      localStorage.setItem(CONTROLS_KEY, this.touchControlsEnabled ? 'touch' : 'keyboard');
+    } catch {
+      // The selected control mode still applies for this session.
     }
   }
 
@@ -176,10 +210,61 @@ export class Input {
     if (e.pointerType === 'touch') this.#release('Mouse0');
   };
 
+  #onJoystickPointerDown = (e) => {
+    if (this.#joystickPointerId !== null) return;
+    e.preventDefault();
+    this.#joystickPointerId = e.pointerId;
+    this.joystick.setPointerCapture(e.pointerId);
+    this.#moveJoystick(e);
+  };
+
+  #onJoystickPointerMove = (e) => {
+    if (e.pointerId === this.#joystickPointerId) this.#moveJoystick(e);
+  };
+
+  #moveJoystick(e) {
+    const rect = this.joystick.getBoundingClientRect();
+    const radius = Math.min(rect.width, rect.height) / 2;
+    let x = (e.clientX - (rect.left + rect.width / 2)) / radius;
+    let y = (e.clientY - (rect.top + rect.height / 2)) / radius;
+    const length = Math.hypot(x, y);
+    if (length > 1) {
+      x /= length;
+      y /= length;
+    }
+    if (length < 0.18) x = y = 0;
+
+    const pointerId = e.pointerId;
+    this.setTouchAction('left', pointerId, x < -0.28);
+    this.setTouchAction('right', pointerId, x > 0.28);
+    this.setTouchAction('jump', pointerId, y < -0.5);
+    this.setTouchAction('down', pointerId, y > 0.55);
+    this.joystickKnob.style.left = `${50 + x * 35}%`;
+    this.joystickKnob.style.top = `${50 + y * 35}%`;
+    this.joystick.classList.toggle('is-pressed', length >= 0.18);
+  }
+
+  #onJoystickPointerUp = (e) => {
+    if (e.pointerId !== this.#joystickPointerId) return;
+    for (const action of ['left', 'right', 'jump', 'down']) {
+      this.setTouchAction(action, e.pointerId, false);
+    }
+    this.#joystickPointerId = null;
+    this.joystickKnob.style.left = '50%';
+    this.joystickKnob.style.top = '50%';
+    this.joystick.classList.remove('is-pressed');
+  };
+
   #onBlur = () => {
     this.#keys.clear();
     this.#pressed.clear();
     this.#touchActions.clear();
+    this.#joystickPointerId = null;
+    if (this.joystickKnob) {
+      this.joystickKnob.style.left = '50%';
+      this.joystickKnob.style.top = '50%';
+    }
+    this.joystick?.classList.remove('is-pressed');
     this.touchButtons.forEach((button) => button.classList.remove('is-pressed'));
   };
 }

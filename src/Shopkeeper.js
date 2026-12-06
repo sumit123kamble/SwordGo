@@ -20,7 +20,7 @@ export class Shopkeeper {
       return Math.abs(dx) < range && Math.abs(player.y - this.y) < 60;
     }
   
-    render(ctx, showPrompt) {
+    render(ctx, showPrompt, promptLabel = 'F: Shop') {
       const centerX = this.x + this.w / 2;
       const groundY = this.y + this.h;
       const tentWidth = 72;
@@ -36,7 +36,7 @@ export class Shopkeeper {
       }
   
       if (showPrompt) {
-        const label = 'F: Shop';
+        const label = promptLabel;
         ctx.font = 'bold 13px monospace';
         const w = ctx.measureText(label).width + 16;
         ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
