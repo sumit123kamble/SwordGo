@@ -1,3 +1,5 @@
+import { assetUrl } from './utils.js';
+
 /** Merchant NPC placed with the 'K' tile. Walk up and press F to open the shop. */
 // Crop the transparent padding around the tent in tent2.png.
 const TENT_SOURCE = { x: 678, y: 53, width: 473, height: 463 };
@@ -10,7 +12,7 @@ export class Shopkeeper {
       this.x = cx - this.w / 2;
       this.y = groundY - this.h;
       this.tentImage = new Image();
-      this.tentImage.src = '/assets/tent2.png';
+      this.tentImage.src = assetUrl('tent2.png');
     }
   
     isNear(player, range = 70) {

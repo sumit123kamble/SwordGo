@@ -1,3 +1,5 @@
+import { assetUrl } from './utils.js';
+
 const TILE_SIZE = 30;
 const MAGENTA = (red, green, blue) =>
   red > 30 &&
@@ -27,8 +29,8 @@ function loadSpriteSheet(src) {
   return sheet;
 }
 
-const GRASS_SHEET = loadSpriteSheet('/assets/new_objects.png');
-const POT_SHEET = loadSpriteSheet('/assets/loot_pot.png');
+const GRASS_SHEET = loadSpriteSheet(assetUrl('new_objects.png'));
+const POT_SHEET = loadSpriteSheet(assetUrl('loot_pot.png'));
 
 const SOURCE_FRAMES = {
   grass: [

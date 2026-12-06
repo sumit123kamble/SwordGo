@@ -30,7 +30,7 @@ import { SHOP_ITEMS, MAX_POTIONS, MAX_ARMOR_TIER, MAX_SWORD_TIER } from './shopI
 import { renderTitle, renderPause, renderGameOver, renderComplete, renderConfirm } from './Screens.js';
 import { renderQuests } from './QuestScreen.js';
 import { overlaps } from './Physics.js';
-import { clamp } from './utils.js';
+import { assetUrl, clamp } from './utils.js';
 import { LEVELS } from './levels/index.js';
 import { drawShopItem } from './Sprites.js';
 
@@ -162,13 +162,13 @@ export class Game {
     canvas.height = VIEW_H;
 
     this.forestPanorama = new Image();
-    this.forestPanorama.src = '/assets/Pixel Forest Valley with Waterfall.png';
+    this.forestPanorama.src = assetUrl('Pixel Forest Valley with Waterfall.png');
     this.sunsetPanorama = new Image();
-    this.sunsetPanorama.src = '/assets/Sunset Over the Ruined Village.png';
+    this.sunsetPanorama.src = assetUrl('Sunset Over the Ruined Village.png');
     this.bossPanorama = new Image();
-    this.bossPanorama.src = '/assets/Moonlit Ruins Beneath the Arcane Spire.png';
+    this.bossPanorama.src = assetUrl('Moonlit Ruins Beneath the Arcane Spire.png');
     this.menuBackground = new Image();
-    this.menuBackground.src = '/assets/Menu.png';
+    this.menuBackground.src = assetUrl('Menu.png');
 
     this.display = new DisplaySettings(canvas, VIEW_W, VIEW_H);
     this.input = new Input(canvas);

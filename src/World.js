@@ -1,5 +1,6 @@
 import { parseLevel } from './LevelLoader.js';
 import { TILE_SIZE, ONEWAY_THICKNESS } from './constants.js';
+import { assetUrl } from './utils.js';
 
 // Crop the transparent padding around the water in water1.png.
 const WATER_SURFACE_SOURCE = { x: 299, y: 325, width: 602, height: 424 };
@@ -11,14 +12,14 @@ export class World {
 
     this.groundTexture = new Image();
     this.groundTexture.src = levelNumber >= 4
-      ? '/assets/stonepath.png'
-      : '/assets/dirt.png';
+      ? assetUrl('stonepath.png')
+      : assetUrl('dirt.png');
     this.undergroundTexture = levelNumber <= 3 ? new Image() : null;
-    if (this.undergroundTexture) this.undergroundTexture.src = '/assets/dirt2.png';
+    if (this.undergroundTexture) this.undergroundTexture.src = assetUrl('dirt2.png');
     this.waterSurfaceTexture = new Image();
-    this.waterSurfaceTexture.src = '/assets/water1.png';
+    this.waterSurfaceTexture.src = assetUrl('water1.png');
     this.waterFillTexture = new Image();
-    this.waterFillTexture.src = '/assets/water2.png';
+    this.waterFillTexture.src = assetUrl('water2.png');
 
     this.width = level.width;
     this.height = level.height;

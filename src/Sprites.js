@@ -1,4 +1,5 @@
 import { SpriteSheet } from './Animation.js';
+import { assetUrl } from './utils.js';
 
 /**
  * Procedural art for Walker, Shooter and Boss. Their sheets are drawn once at
@@ -258,7 +259,7 @@ function loadImage(src) {
 export async function loadShopItemsSheet() {
   if (shopItemsImage) return;
 
-  const image = await loadImage('/assets/Shop_items.png');
+  const image = await loadImage(assetUrl('Shop_items.png'));
   if (image.width !== 1024 || image.height !== 1024) {
     throw new Error(
       `[Sprites] unexpected dimensions for Shop_items.png: ${image.width}x${image.height}; expected 1024x1024`
@@ -285,7 +286,7 @@ export function drawShopItem(ctx, name, x, y, w, h) {
 export async function loadPortalsSheet() {
   if (portalsImage) return;
 
-  const image = await loadImage('/assets/portals.png');
+  const image = await loadImage(assetUrl('portals.png'));
   if (image.width !== PORTAL_FRAME_W * 2 || image.height !== PORTAL_FRAME_H) {
     throw new Error(
       `[Sprites] unexpected dimensions for portals.png: ${image.width}x${image.height}; expected ${PORTAL_FRAME_W * 2}x${PORTAL_FRAME_H}`
@@ -310,7 +311,7 @@ export function drawPortalFrame(ctx, open, x, y, w, h) {
 export async function loadSkeletonKingSheet() {
   if (cache.has('skeletonBoss')) return;
 
-  const image = await loadImage('/assets/skeliton_king_frames.png');
+  const image = await loadImage(assetUrl('skeliton_king_frames.png'));
   if (image.width !== 784 || image.height !== 1360) {
     throw new Error(
       `[Sprites] unexpected dimensions for skeliton_king_frames.png: ${image.width}x${image.height}; expected 784x1360`
@@ -360,7 +361,7 @@ export async function loadSkeletonKingSheet() {
 export async function loadSkeletonSheet() {
   if (cache.has('skeleton')) return;
 
-  const image = await loadImage('/assets/Skelitons_sol.png');
+  const image = await loadImage(assetUrl('Skelitons_sol.png'));
   if (image.width !== 896 || image.height !== 1200) {
     throw new Error(
       `[Sprites] unexpected dimensions for Skelitons_sol.png: ${image.width}x${image.height}; expected 896x1200`
@@ -400,7 +401,7 @@ export async function loadSkeletonSheet() {
 export async function loadBloodSlimeSheet() {
   if (cache.has('slime')) return;
 
-  const image = await loadImage('/assets/red_slime.png');
+  const image = await loadImage(assetUrl('red_slime.png'));
   if (image.width !== 1168 || image.height !== 912) {
     throw new Error(
       `[Sprites] unexpected dimensions for red_slime.png: ${image.width}x${image.height}; expected 1168x912`
@@ -447,7 +448,7 @@ export async function loadPlayerSheet() {
 
   const entries = Object.entries(PLAYER_ANIMS);
   const images = await Promise.all(
-    entries.map(([, anim]) => loadImage(`/assets/${anim.file}`))
+    entries.map(([, anim]) => loadImage(assetUrl(anim.file)))
   );
   const maxFrames = Math.max(...entries.map(([, anim]) => anim.frames));
   const canvas = document.createElement('canvas');
@@ -480,7 +481,7 @@ export async function loadPlayerSheet() {
 export async function loadJumperSheet() {
   if (cache.has('jumper')) return;
 
-  const image = await loadImage('/assets/jumper_sheet.png');
+  const image = await loadImage(assetUrl('jumper_sheet.png'));
   if (image.width !== JUMPER_FRAME_W * 4 || image.height !== JUMPER_FRAME_H) {
     throw new Error(
       `[Sprites] unexpected dimensions for jumper_sheet.png: ${image.width}x${image.height}; expected 160x40`
@@ -501,7 +502,7 @@ export async function loadJumperSheet() {
 export async function loadUndeadKnightSheet() {
   if (cache.has('walker')) return;
 
-  const image = await loadImage('/assets/Undead Knight.png');
+  const image = await loadImage(assetUrl('Undead Knight.png'));
   if (image.width !== 2172 || image.height !== 724) {
     throw new Error(
       `[Sprites] unexpected dimensions for Undead Knight.png: ${image.width}x${image.height}; expected 2172x724`
@@ -550,7 +551,7 @@ export async function loadUndeadKnightSheet() {
 export async function loadHoodedMageSheet() {
   if (cache.has('shooter')) return;
 
-  const image = await loadImage('/assets/Hooded Mage.png');
+  const image = await loadImage(assetUrl('Hooded Mage.png'));
   if (image.width !== 1536 || image.height !== 1024) {
     throw new Error(
       `[Sprites] unexpected dimensions for Hooded Mage.png: ${image.width}x${image.height}; expected 1536x1024`
@@ -622,7 +623,7 @@ export async function loadHoodedMageSheet() {
 export async function loadArmoredDemonSheet() {
   if (cache.has('boss')) return;
 
-  const image = await loadImage('/assets/Armored Demon.png');
+  const image = await loadImage(assetUrl('Armored Demon.png'));
   if (image.width !== 827 || image.height !== 1902) {
     throw new Error(
       `[Sprites] unexpected dimensions for Armored Demon.png: ${image.width}x${image.height}; expected 827x1902`
@@ -710,7 +711,7 @@ export async function loadArmoredDemonSheet() {
 export async function loadArcaneWizardSheet() {
   if (cache.has('mage')) return;
 
-  const image = await loadImage('/assets/Arcane Wizard.png');
+  const image = await loadImage(assetUrl('Arcane Wizard.png'));
   if (image.width !== 1024 || image.height !== 1536) {
     throw new Error(
       `[Sprites] unexpected dimensions for Arcane Wizard.png: ${image.width}x${image.height}; expected 1024x1536`

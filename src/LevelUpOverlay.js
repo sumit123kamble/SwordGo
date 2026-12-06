@@ -1,5 +1,6 @@
 import { VIEW_W, VIEW_H } from './constants.js';
 import { PERKS } from './perks.js';
+import { assetUrl } from './utils.js';
 
 const CARD_W = 280;
 const CARD_H = 210;
@@ -16,8 +17,8 @@ PERK_ICONS.health.onerror = () => {
 PERK_ICONS.attack.onerror = () => {
   console.error('[LevelUpOverlay] Failed to load /assets/strength.png');
 };
-PERK_ICONS.health.src = '/assets/health.png';
-PERK_ICONS.attack.src = '/assets/strength.png';
+PERK_ICONS.health.src = assetUrl('health.png');
+PERK_ICONS.attack.src = assetUrl('strength.png');
 
 /** Modal perk picker. Game pauses the simulation while this is open. */
 export class LevelUpOverlay {
